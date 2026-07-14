@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kidss Talk — HR Annual Calendar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --canvas:#EFF3EC;
+    --card:#FFFFFF;
+    --ink:#22303D;
+    --ink-soft:#5C6B72;
+    --line:#D7DED3;
+    --coral:#E15B43;
+    --mustard:#E2A63C;
+    --sage:#5E9C7C;
+    --sky:#5B84A8;
+    --plum:#8B6BA8;
+    --slate:#4A5A66;
+    --coral-tint:#FCE7E2;
+    --mustard-tint:#FBF0DC;
+    --sage-tint:#E4F0E9;
+    --sky-tint:#E4EBF1;
+    --plum-tint:#EFE7F3;
+    --slate-tint:#E4E8EA;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--canvas);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 80px;}
+
+  header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--line);}
+  .brand-eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--coral);margin:0 0 6px;}
+  h1{font-family:'Fraunces',serif;font-weight:600;font-size:34px;margin:0;line-height:1.05;}
+  .sub{color:var(--ink-soft);font-size:14.5px;margin-top:6px;max-width:520px;}
+  .header-actions{display:flex;gap:10px;flex-wrap:wrap;}
+  button{font-family:'Inter',sans-serif;cursor:pointer;}
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:10px 16px;font-size:13.5px;font-weight:600;transition:transform .12s ease, box-shadow .12s ease;}
+  .btn:hover{box-shadow:0 2px 10px rgba(34,48,61,.08);}
+  .btn:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, .month-tag:focus-visible{outline:2px solid var(--coral);outline-offset:2px;}
+  .btn-primary{background:var(--coral);color:#fff;border-color:var(--coral);}
+  .btn-ghost{background:transparent;}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:26px;}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;}
+  .stat .n{font-family:'Fraunces',serif;font-size:26px;font-weight:600;}
+  .stat .l{font-size:11.5px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;margin-top:2px;}
+
+  .rack{position:relative;margin:0 0 22px;padding-top:14px;}
+  .rack::before{content:"";position:absolute;top:0;left:2px;right:2px;height:2px;background:linear-gradient(90deg,var(--line),var(--ink-soft) 50%,var(--line));opacity:.5;}
+  .rack-scroll{display:flex;gap:14px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:thin;}
+  .month-tag{
+    position:relative;flex:0 0 auto;
+    background:var(--card);border:1px solid var(--line);
+    border-radius:4px 10px 10px 4px;
+    padding:12px 16px 10px 20px;
+    font-family:'Fraunces',serif;font-size:14px;font-weight:600;
+    color:var(--ink-soft);
+    cursor:pointer;
+    transition:transform .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .month-tag::before{content:"";position:absolute;top:8px;left:8px;width:5px;height:5px;border-radius:50%;background:var(--canvas);border:1px solid var(--ink-soft);}
+  .month-tag .cnt{display:block;font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:400;color:var(--ink-soft);margin-top:3px;}
+  .month-tag:hover{transform:translateY(-2px) rotate(-1deg);}
+  .month-tag.active{border-color:var(--coral);color:var(--coral);background:var(--coral-tint);transform:translateY(-2px);}
+  .month-tag.active::before{border-color:var(--coral);}
+  .month-tag.active .cnt{color:var(--coral);}
+
+  .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:20px;}
+  select, .search-input{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--ink);font-family:'Inter',sans-serif;}
+  .search-input{min-width:200px;}
+  .filters .spacer{flex:1;}
+
+  .month-heading{font-family:'Fraunces',serif;font-size:20px;font-weight:600;margin:4px 0 14px;display:flex;align-items:baseline;gap:10px;}
+  .month-heading .season{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:400;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em;}
+  .task-grid{display:flex;flex-direction:column;gap:10px;}
+  .task{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;border-left:4px solid var(--slate);}
+  .task-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+  .task-tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px;}
+  .fn-tag{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:3px 8px;border-radius:5px;}
+  .activity{font-weight:700;font-size:15px;margin:0 0 3px;}
+  .desc{font-size:13.5px;color:var(--ink-soft);margin:0 0 8px;line-height:1.4;}
+  .meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--ink-soft);font-family:'JetBrains Mono',monospace;}
+  .meta b{color:var(--ink);font-weight:600;}
+
+  .status-tag{
+    display:inline-flex;align-items:center;gap:6px;
+    border:1px dashed var(--ink-soft);border-radius:4px;
+    padding:4px 10px 4px 8px;font-size:11.5px;font-weight:700;
+    cursor:pointer;background:var(--canvas);white-space:nowrap;
+  }
+  .status-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ink-soft);}
+  .status-tag[data-status="Planned"]{color:var(--sky);border-color:var(--sky);}
+  .status-tag[data-status="Planned"]::before{background:var(--sky);}
+  .status-tag[data-status="In Progress"]{color:var(--mustard);border-color:var(--mustard);}
+  .status-tag[data-status="In Progress"]::before{background:var(--mustard);}
+  .status-tag[data-status="Done"]{color:var(--sage);border-color:var(--sage);}
+  .status-tag[data-status="Done"]::before{background:var(--sage);}
+
+  .task-actions{display:flex;gap:6px;}
+  .icon-btn{border:none;background:transparent;color:var(--ink-soft);font-size:12px;padding:4px 6px;border-radius:5px;}
+  .icon-btn:hover{background:var(--canvas);color:var(--ink);}
+
+  .empty{padding:40px 20px;text-align:center;color:var(--ink-soft);border:1px dashed var(--line);border-radius:10px;font-size:14px;}
+
+  .form-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px;}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .form-grid .full{grid-column:1 / -1;}
+  .form-grid label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);margin-bottom:4px;font-weight:600;}
+  .form-grid input, .form-grid select, .form-grid textarea{width:100%;border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-size:13.5px;font-family:'Inter',sans-serif;background:var(--canvas);}
+  .form-grid textarea{resize:vertical;min-height:44px;}
+  .form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px;}
+
+  footer{margin-top:30px;text-align:center;font-size:12px;color:var(--ink-soft);}
+
+  /* ---------- View toggle ---------- */
+  .view-toggle{display:inline-flex;border:1px solid var(--line);border-radius:9px;padding:3px;background:var(--card);gap:2px;}
+  .view-toggle button{border:none;background:transparent;padding:7px 14px;font-size:12.5px;font-weight:700;border-radius:6px;color:var(--ink-soft);}
+  .view-toggle button.on{background:var(--ink);color:#fff;}
+
+  /* ---------- Flip calendar ---------- */
+  .flip-wrap{display:flex;flex-direction:column;align-items:center;margin-bottom:30px;}
+  .flip-nav{display:flex;align-items:center;gap:18px;margin-bottom:14px;}
+  .flip-arrow{
+    width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);
+    font-size:16px;color:var(--ink);display:flex;align-items:center;justify-content:center;
+  }
+  .flip-arrow:hover{background:var(--coral);color:#fff;border-color:var(--coral);}
+  .flip-arrow:disabled{opacity:.35;cursor:default;background:var(--card);color:var(--ink);border-color:var(--line);}
+  .flip-counter{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);letter-spacing:.05em;}
+
+  .flip-stage{perspective:1800px;width:100%;max-width:760px;}
+  .flip-page{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 10px 30px rgba(34,48,61,.08);
+    padding:26px 30px 30px;min-height:420px;
+    transform-origin:left center;
+    animation:pageIn .32s ease;
+    position:relative;
+  }
+  .flip-page::before{ /* spiral-bound edge, like a wall calendar */
+    content:"";position:absolute;top:14px;left:0;right:0;height:0;
+    border-top:2px dashed var(--line);
+  }
+  .flip-page::after{
+    content:"";position:absolute;top:-8px;left:24px;right:24px;height:16px;
+    background:repeating-linear-gradient(90deg,var(--ink-soft) 0 3px,transparent 3px 22px);
+    opacity:.5;border-radius:8px;
+  }
+  @keyframes pageIn{
+    from{ transform:rotateY(-8deg); opacity:0; }
+    to{ transform:rotateY(0deg); opacity:1; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .flip-page{animation:none;}
+  }
+
+  .flip-page-head{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 18px;flex-wrap:wrap;gap:8px;}
+  .flip-page-head h2{font-family:'Fraunces',serif;font-size:26px;margin:0;}
+  .flip-page-head .season{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em;}
+  .flip-page-head .page-badge{font-family:'JetBrains Mono',monospace;font-size:11px;color:#fff;background:var(--coral);padding:4px 10px;border-radius:999px;}
+
+  .consolidated-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;}
+  .consolidated-month{border-top:1px solid var(--line);padding-top:8px;}
+  .consolidated-month h3{font-family:'Fraunces',serif;font-size:14.5px;margin:0 0 6px;display:flex;justify-content:space-between;color:var(--ink);cursor:pointer;}
+  .consolidated-month h3 .n{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--ink-soft);font-weight:400;}
+  .consolidated-month ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;}
+  .consolidated-month li{font-size:12.5px;color:var(--ink-soft);display:flex;gap:6px;align-items:baseline;}
+  .consolidated-month li .dot{width:6px;height:6px;border-radius:50%;flex:0 0 auto;}
+  .consolidated-month li .lbl{color:var(--ink);font-weight:600;}
+  .consolidated-month .more{font-size:11.5px;color:var(--ink-soft);font-style:italic;}
+
+  .flip-tasklist{display:flex;flex-direction:column;gap:9px;}
+
+  @media (max-width:640px){
+    .stats{grid-template-columns:repeat(2,1fr);}
+    .form-grid{grid-template-columns:1fr;}
+    h1{font-size:26px;}
+    .consolidated-grid{grid-template-columns:1fr;}
+    .flip-page{padding:20px 16px 24px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <p class="brand-eyebrow">Kidss Talk · HR Operations</p>
+      <h1>HR Annual Calendar</h1>
+      <p class="sub">Live operating calendar for recruitment, compliance, training and store visits across Madurai (3 stores) and Coimbatore. Add, edit and check off as the year moves.</p>
+    </div>
+    <div class="header-actions">
+      <div class="view-toggle">
+        <button id="boardViewBtn" class="on">Board</button>
+        <button id="flipViewBtn">Flip calendar</button>
+      </div>
+      <button class="btn btn-ghost" id="resetBtn">Reset to default</button>
+      <button class="btn btn-primary" id="addBtn">+ Add task</button>
+    </div>
+  </header>
+
+  <div class="stats" id="stats"></div>
+
+  <div id="boardView">
+    <div class="rack">
+      <div class="rack-scroll" id="monthRack"></div>
+    </div>
+
+    <div class="filters">
+      <select id="fnFilter"><option value="all">All HR functions</option></select>
+      <select id="branchFilter">
+        <option value="all">All branches</option>
+        <option>Madurai 1</option>
+        <option>Madurai 2</option>
+        <option>Madurai 3</option>
+        <option>Coimbatore</option>
+        <option>All Stores</option>
+      </select>
+      <select id="statusFilter">
+        <option value="all">All statuses</option>
+        <option>Planned</option>
+        <option>In Progress</option>
+        <option>Done</option>
+      </select>
+      <input class="search-input" id="searchInput" placeholder="Search activity, person, remarks…">
+      <div class="spacer"></div>
+    </div>
+
+    <div id="formSlot"></div>
+
+    <h2 class="month-heading" id="monthHeading"></h2>
+    <div class="task-grid" id="taskGrid"></div>
+  </div>
+
+  <div id="flipView" style="display:none;">
+    <div class="flip-wrap">
+      <div class="flip-nav">
+        <button class="flip-arrow" id="flipPrevBtn" aria-label="Previous page">‹</button>
+        <span class="flip-counter" id="flipCounter"></span>
+        <button class="flip-arrow" id="flipNextBtn" aria-label="Next page">›</button>
+      </div>
+      <div class="flip-stage">
+        <div id="flipPage"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer id="loadState">Loading your calendar…</footer>
+</div>
+
+<script>
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const SEASON_NOTE = {
+  1:"Pongal season", 2:"Post-festival lull", 3:"Summer staffing forecast", 4:"Peak summer sales",
+  5:"Peak summer + overtime watch", 6:"School re-opening rush", 7:"Mid-year review",
+  8:"Policy review window", 9:"Diwali hiring begins", 10:"Diwali peak", 11:"Christmas hiring",
+  12:"Year-end & new calendar"
+};
+const FUNCTIONS = [
+  {name:"Recruitment & Manpower", color:"coral"},
+  {name:"Onboarding", color:"mustard"},
+  {name:"Attendance & Leave", color:"sky"},
+  {name:"Payroll & Compliance", color:"slate"},
+  {name:"Employee Engagement", color:"sage"},
+  {name:"Training & Development", color:"plum"},
+  {name:"Performance Management", color:"coral"},
+  {name:"HR Documentation & Audit", color:"mustard"},
+  {name:"Policy & SOP", color:"sky"},
+  {name:"Store Visits", color:"sage"},
+  {name:"Employee Welfare", color:"plum"},
+  {name:"Annual / Quarterly Planning", color:"slate"}
+];
+const BRANCHES = ["Madurai 1","Madurai 2","Madurai 3","Coimbatore","All Stores"];
+
+function fnColor(name){ const f = FUNCTIONS.find(x=>x.name===name); return f ? f.color : "slate"; }
+
+function defaultTasks(){
+  let id = 1; const t = (m,fn,activity,desc,freq,resp,branch,status,remarks)=>({id:id++,month:m,fn,activity,desc,freq,resp,branch,status,remarks});
+  return [
+    t(1,"Recruitment & Manpower","Post-Pongal manpower review","Review store headcount after Pongal leave block; refresh vacancy list for all four stores.","Monthly","HR","All Stores","Planned","Check Madurai floor strength first"),
+    t(1,"Payroll & Compliance","EPF & ESI filing","File EPF and ESI returns for December payroll.","Monthly","HR","All Stores","Planned",""),
+    t(1,"Employee Engagement","Pongal celebration & appreciation","Small in-store Pongal celebration; recognise long-serving sales staff.","Yearly","HR + Store Managers","All Stores","Planned",""),
+    t(1,"Annual / Quarterly Planning","Set FY HR goals","Lock hiring, training and audit targets for the year.","Yearly","HR","All Stores","Planned",""),
+
+    t(2,"Recruitment & Manpower","Low-season hiring review","Season is quiet — pause external hiring, update candidate database instead.","Monthly","HR","All Stores","Planned",""),
+    t(2,"HR Documentation & Audit","Employee file verification","Spot-check personal files for missing ID proof, bank details, photos.","Monthly","HR","All Stores","Planned",""),
+    t(2,"Training & Development","Customer service refresher","Refresher on greeting, sizing help and returns handling for sales floor staff.","Monthly","HR + Store Managers","All Stores","Planned",""),
+    t(2,"Employee Welfare","One-on-one feedback round","Short check-ins with sales staff across stores.","Quarterly","HR","All Stores","Planned",""),
+
+    t(3,"Recruitment & Manpower","Summer staffing forecast","Estimate extra sales floor staff needed for April–May kids-wear rush.","Quarterly","HR","All Stores","Planned","Factor in new-born hamper counter too"),
+    t(3,"Training & Development","Product knowledge — summer range","Train staff on new summer wear, swimwear and outdoor toy lines.","Quarterly","HR","All Stores","Planned",""),
+    t(3,"Payroll & Compliance","Monthly EPF & ESI","Routine filing.","Monthly","HR","All Stores","Planned",""),
+    t(3,"HR Documentation & Audit","Q1 HR audit","Audit attendance, files and compliance records for Jan–Mar.","Quarterly","HR","All Stores","Planned",""),
+
+    t(4,"Recruitment & Manpower","Summer temp hiring","Hire temporary sales consultants for the summer rush; allocate across Madurai 1/2/3 and Coimbatore.","As Required","HR","All Stores","Planned",""),
+    t(4,"Onboarding","New hire induction + POS training","Induction pack, store walkthrough and POS/billing training for new joiners.","As Required","HR + Store Managers","All Stores","Planned",""),
+    t(4,"Employee Engagement","April birthdays","Small in-store recognition for the month's birthdays.","Monthly","HR","All Stores","Planned",""),
+    t(4,"Store Visits","Branch visit — Coimbatore","Manpower, grooming and floor-standard check.","Monthly","HR","Coimbatore","Planned",""),
+
+    t(5,"Attendance & Leave","Peak-season attendance & OT tracking","Monitor overtime closely during peak summer footfall; approve leave carefully.","Monthly","HR + Store Managers","All Stores","Planned",""),
+    t(5,"Performance Management","Peak-season sales review","Quick review of sales staff performance during the summer peak.","Monthly","HR + Store Managers","All Stores","Planned",""),
+    t(5,"Store Visits","Branch visit — Madurai stores","Rotate through Madurai 1, 2 and 3 for floor and staffing checks.","Monthly","HR","Madurai 1","Planned","Cover all 3 Madurai stores this week"),
+
+    t(6,"Recruitment & Manpower","Mid-year headcount review","Review recruitment effectiveness for H1; plan H2 needs.","Half-Yearly","HR","All Stores","Planned",""),
+    t(6,"Training & Development","Grooming & customer handling","Refresh grooming standards ahead of school reopening rush.","Quarterly","HR + Store Managers","All Stores","Planned","School uniform + bag counter footfall spikes"),
+    t(6,"Payroll & Compliance","Monthly EPF & ESI","Routine filing.","Monthly","HR","All Stores","Planned",""),
+
+    t(7,"Performance Management","Mid-year performance review","One-on-one performance discussions with all store staff.","Half-Yearly","HR + Store Managers","All Stores","Planned",""),
+    t(7,"HR Documentation & Audit","H1 HR audit","Audit employee files, attendance and compliance records.","Half-Yearly","HR","All Stores","Planned",""),
+    t(7,"Employee Welfare","Welfare check-in","Informal check-in with staff across all four stores.","Quarterly","HR","All Stores","Planned",""),
+
+    t(8,"Policy & SOP","Review attendance, leave & dress code policy","Update policies as needed; circulate any changes.","Half-Yearly","HR","All Stores","Planned",""),
+    t(8,"Employee Engagement","Independence Day celebration","Small in-store recognition.","Yearly","HR","All Stores","Planned",""),
+    t(8,"Store Visits","Branch visit — Madurai stores","Policy briefing + floor check.","Monthly","HR","Madurai 2","Planned",""),
+
+    t(9,"Recruitment & Manpower","Diwali seasonal hiring begins","Start recruiting temporary sales consultants for festive season across all stores.","Annual","HR","All Stores","Planned","Target: complete by 15 Oct"),
+    t(9,"Training & Development","Festive sales technique training","Upselling festive wear and gift-hamper combos; customer experience refresh.","Quarterly","HR + Store Managers","All Stores","Planned",""),
+    t(9,"Payroll & Compliance","Monthly EPF & ESI","Routine filing.","Monthly","HR","All Stores","Planned",""),
+
+    t(10,"Attendance & Leave","Diwali peak attendance monitoring","Track extended shifts and overtime through the Diwali rush.","Monthly","HR + Store Managers","All Stores","Planned",""),
+    t(10,"Employee Engagement","Diwali incentive & recognition","Announce festive-season incentive scheme; recognise top performers.","Yearly","HR","All Stores","Planned",""),
+    t(10,"Store Visits","Branch visit — Coimbatore","Peak-season floor and staffing check.","Monthly","HR","Coimbatore","Planned",""),
+
+    t(11,"Recruitment & Manpower","Christmas / New Year temp hiring","Hire temporary staff for Christmas and New Year window shopping season.","As Required","HR","All Stores","Planned",""),
+    t(11,"HR Documentation & Audit","Q4 compliance review","Check statutory filings and documentation are current before year-end.","Quarterly","HR","All Stores","Planned",""),
+    t(11,"Store Visits","Branch visit — all four stores","Final pre-Christmas readiness check across Madurai and Coimbatore.","Monthly","HR","All Stores","Planned",""),
+
+    t(12,"Performance Management","Annual performance review","Full-year performance discussions and confirmations.","Yearly","HR + Store Managers","All Stores","Planned",""),
+    t(12,"Annual / Quarterly Planning","HR budget & headcount planning","Draft next year's HR budget and store-wise headcount plan.","Yearly","HR","All Stores","Planned",""),
+    t(12,"Employee Engagement","Annual awards & recognition","Year-end recognition event across stores.","Yearly","HR","All Stores","Planned",""),
+    t(12,"HR Documentation & Audit","Archive employee records","Close out and archive the year's employee documentation.","Yearly","HR","All Stores","Planned",""),
+    t(12,"Annual / Quarterly Planning","Build next year's HR calendar","Carry forward what worked, adjust what didn't, publish next year's calendar.","Yearly","HR","All Stores","Planned",""),
+  ];
+}
+
+let tasks = [];
+let state = { month: (new Date().getMonth()+1), fn: "all", branch: "all", status: "all", search: "", editingId: null, adding: false, view: "board", flipPage: 0 };
+
+async function loadTasks(){
+  try{
+    const res = await window.storage.get('tasks', false);
+    tasks = res && res.value ? JSON.parse(res.value) : defaultTasks();
+    if(!res){ await saveTasks(); }
+  }catch(e){
+    tasks = defaultTasks();
+    try{ await saveTasks(); }catch(e2){}
+  }
+  document.getElementById('loadState').textContent = "Changes save automatically to your device.";
+  render();
+}
+async function saveTasks(){
+  try{
+    await window.storage.set('tasks', JSON.stringify(tasks), false);
+  }catch(e){
+    document.getElementById('loadState').textContent = "Couldn't save — changes will be lost on refresh.";
+  }
+}
+
+function populateFnFilter(){
+  const sel = document.getElementById('fnFilter');
+  FUNCTIONS.forEach(f=>{
+    const o = document.createElement('option'); o.value=f.name; o.textContent=f.name; sel.appendChild(o);
+  });
+}
+
+function renderStats(){
+  const total = tasks.length;
+  const done = tasks.filter(t=>t.status==="Done").length;
+  const pending = tasks.filter(t=>t.status!=="Done").length;
+  const thisMonth = tasks.filter(t=>t.month===state.month).length;
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><div class="n">${total}</div><div class="l">Total tasks</div></div>
+    <div class="stat"><div class="n" style="color:var(--sage)">${done}</div><div class="l">Done</div></div>
+    <div class="stat"><div class="n" style="color:var(--mustard)">${pending}</div><div class="l">Pending</div></div>
+    <div class="stat"><div class="n" style="color:var(--coral)">${thisMonth}</div><div class="l">${MONTHS[state.month-1]} tasks</div></div>
+  `;
+}
+
+function renderMonthRack(){
+  const rack = document.getElementById('monthRack');
+  rack.innerHTML = "";
+  MONTHS.forEach((m,i)=>{
+    const monthNum = i+1;
+    const count = tasks.filter(t=>t.month===monthNum).length;
+    const el = document.createElement('div');
+    el.className = 'month-tag' + (state.month===monthNum ? ' active':'');
+    el.tabIndex = 0;
+    el.innerHTML = `${m.slice(0,3)}<span class="cnt">${count} task${count===1?'':'s'}</span>`;
+    el.onclick = ()=>{ state.month = monthNum; state.editingId=null; state.adding=false; render(); };
+    el.onkeydown = (e)=>{ if(e.key==='Enter') el.onclick(); };
+    rack.appendChild(el);
+  });
+}
+
+function taskMatchesFilters(t){
+  if(t.month !== state.month) return false;
+  if(state.fn !== "all" && t.fn !== state.fn) return false;
+  if(state.branch !== "all" && t.branch !== state.branch) return false;
+  if(state.status !== "all" && t.status !== state.status) return false;
+  if(state.search){
+    const s = state.search.toLowerCase();
+    const hay = (t.activity+" "+t.desc+" "+t.resp+" "+t.remarks).toLowerCase();
+    if(!hay.includes(s)) return false;
+  }
+  return true;
+}
+
+function cycleStatus(id){
+  const order = ["Planned","In Progress","Done"];
+  const t = tasks.find(x=>x.id===id);
+  if(!t) return;
+  const idx = order.indexOf(t.status);
+  t.status = order[(idx+1)%order.length];
+  saveTasks(); render();
+}
+
+function deleteTask(id){
+  if(!confirm("Remove this task from the calendar?")) return;
+  tasks = tasks.filter(t=>t.id!==id);
+  saveTasks(); render();
+}
+
+function fieldsForm(existing){
+  const fnOptions = FUNCTIONS.map(f=>`<option ${existing && existing.fn===f.name?'selected':''}>${f.name}</option>`).join('');
+  const branchOptions = BRANCHES.map(b=>`<option ${existing && existing.branch===b?'selected':''}>${b}</option>`).join('');
+  const monthOptions = MONTHS.map((m,i)=>`<option value="${i+1}" ${existing? (existing.month===i+1?'selected':'') : (state.month===i+1?'selected':'')}>${m}</option>`).join('');
+  const freqOptions = ["Daily","Weekly","Monthly","Quarterly","Half-Yearly","Yearly","As Required","Annual"].map(f=>`<option ${existing && existing.freq===f?'selected':''}>${f}</option>`).join('');
+  const statusOptions = ["Planned","In Progress","Done"].map(s=>`<option ${existing && existing.status===s?'selected':''}>${s}</option>`).join('');
+  return `
+    <div class="form-grid">
+      <div><label>Month</label><select data-f="month">${monthOptions}</select></div>
+      <div><label>HR function</label><select data-f="fn">${fnOptions}</select></div>
+      <div class="full"><label>Activity</label><input data-f="activity" value="${existing? escapeAttr(existing.activity):''}" placeholder="e.g. Diwali seasonal hiring"></div>
+      <div class="full"><label>Description</label><textarea data-f="desc" placeholder="What needs to happen">${existing? escapeHtml(existing.desc):''}</textarea></div>
+      <div><label>Frequency</label><select data-f="freq">${freqOptions}</select></div>
+      <div><label>Branch</label><select data-f="branch">${branchOptions}</select></div>
+      <div><label>Responsible</label><input data-f="resp" value="${existing? escapeAttr(existing.resp):''}" placeholder="e.g. HR + Store Managers"></div>
+      <div><label>Status</label><select data-f="status">${statusOptions}</select></div>
+      <div class="full"><label>Remarks</label><input data-f="remarks" value="${existing? escapeAttr(existing.remarks):''}" placeholder="Optional note"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" id="cancelFormBtn">Cancel</button>
+      <button class="btn btn-primary" id="saveFormBtn">${existing? 'Save changes':'Add task'}</button>
+    </div>
+  `;
+}
+function escapeHtml(s){ return (s||"").replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function escapeAttr(s){ return escapeHtml(s).replace(/"/g,'&quot;'); }
+
+function readForm(container){
+  const get = (f)=>container.querySelector(`[data-f="${f}"]`).value;
+  return {
+    month: parseInt(get('month'),10),
+    fn: get('fn'),
+    activity: get('activity').trim(),
+    desc: get('desc').trim(),
+    freq: get('freq'),
+    branch: get('branch'),
+    resp: get('resp').trim(),
+    status: get('status'),
+    remarks: get('remarks').trim()
+  };
+}
+
+function renderForm(){
+  const slot = document.getElementById('formSlot');
+  if(state.adding){
+    slot.innerHTML = `<div class="form-card"><h3 style="margin:0 0 10px;font-family:'Fraunces',serif;font-size:16px;">New task</h3>${fieldsForm(null)}</div>`;
+    bindForm(null);
+  } else if(state.editingId){
+    const t = tasks.find(x=>x.id===state.editingId);
+    slot.innerHTML = t ? `<div class="form-card"><h3 style="margin:0 0 10px;font-family:'Fraunces',serif;font-size:16px;">Edit task</h3>${fieldsForm(t)}</div>` : "";
+    if(t) bindForm(t);
+  } else {
+    slot.innerHTML = "";
+  }
+}
+function bindForm(existing){
+  const slot = document.getElementById('formSlot');
+  slot.querySelector('#cancelFormBtn').onclick = ()=>{ state.adding=false; state.editingId=null; render(); };
+  slot.querySelector('#saveFormBtn').onclick = ()=>{
+    const data = readForm(slot);
+    if(!data.activity){ alert("Give the task a short activity name."); return; }
+    if(existing){
+      Object.assign(existing, data);
+    } else {
+      data.id = Date.now();
+      tasks.push(data);
+    }
+    saveTasks();
+    state.adding=false; state.editingId=null;
+    state.month = data.month;
+    render();
+  };
+}
+
+function renderTasks(){
+  document.getElementById('monthHeading').innerHTML = `${MONTHS[state.month-1]} <span class="season">${SEASON_NOTE[state.month]}</span>`;
+  const grid = document.getElementById('taskGrid');
+  const list = tasks.filter(taskMatchesFilters).sort((a,b)=> a.fn.localeCompare(b.fn));
+  if(list.length===0){
+    grid.innerHTML = `<div class="empty">Nothing here yet for these filters. Add a task or widen the filters above.</div>`;
+    return;
+  }
+  grid.innerHTML = list.map(t=>`
+    <div class="task" style="border-left-color:var(--${fnColor(t.fn)})" data-id="${t.id}">
+      <div class="task-top">
+        <div>
+          <div class="task-tags">
+            <span class="fn-tag" style="background:var(--${fnColor(t.fn)}-tint);color:var(--${fnColor(t.fn)})">${t.fn}</span>
+            <span class="fn-tag" style="background:var(--canvas);color:var(--ink-soft)">${t.branch}</span>
+          </div>
+          <p class="activity">${escapeHtml(t.activity)}</p>
+          ${t.desc? `<p class="desc">${escapeHtml(t.desc)}</p>`:''}
+          <div class="meta">
+            <span><b>${t.freq}</b></span>
+            <span>Owner: <b>${escapeHtml(t.resp||'—')}</b></span>
+            ${t.remarks? `<span>Note: ${escapeHtml(t.remarks)}</span>`:''}
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+          <span class="status-tag" data-status="${t.status}" data-action="cycle">${t.status}</span>
+          <div class="task-actions">
+            <button class="icon-btn" data-action="edit">Edit</button>
+            <button class="icon-btn" data-action="delete">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  grid.querySelectorAll('.task').forEach(card=>{
+    const id = parseInt(card.dataset.id,10);
+    card.querySelector('[data-action="cycle"]').onclick = ()=>cycleStatus(id);
+    card.querySelector('[data-action="edit"]').onclick = ()=>{ state.editingId=id; state.adding=false; render(); };
+    card.querySelector('[data-action="delete"]').onclick = ()=>deleteTask(id);
+  });
+}
+
+// ---------- Flip calendar (consolidated + 12 monthly pages) ----------
+// Page 0 = "Year at a Glance" consolidated view; pages 1-12 = each month.
+function renderFlipPage(){
+  const counter = document.getElementById('flipCounter');
+  counter.textContent = state.flipPage === 0 ? `Page 1 of 13 · Year at a glance` : `Page ${state.flipPage+1} of 13 · ${MONTHS[state.flipPage-1]}`;
+  document.getElementById('flipPrevBtn').disabled = state.flipPage === 0;
+  document.getElementById('flipNextBtn').disabled = state.flipPage === 12;
+
+  const host = document.getElementById('flipPage');
+  if(state.flipPage === 0){
+    host.innerHTML = renderConsolidatedPage();
+    bindConsolidatedPage(host);
+  } else {
+    host.innerHTML = renderMonthFlipPage(state.flipPage);
+  }
+  // restart the page-turn animation
+  const pageEl = host.parentElement;
+  pageEl.style.animation = 'none';
+  void pageEl.offsetWidth;
+  pageEl.style.animation = '';
+}
+
+function renderConsolidatedPage(){
+  const monthsHtml = MONTHS.map((m,i)=>{
+    const monthNum = i+1;
+    const monthTasks = tasks.filter(t=>t.month===monthNum);
+    const shown = monthTasks.slice(0,4);
+    const rest = monthTasks.length - shown.length;
+    const items = shown.map(t=>`
+      <li><span class="dot" style="background:var(--${fnColor(t.fn)})"></span><span class="lbl">${escapeHtml(t.activity)}</span></li>
+    `).join('') || `<li style="font-style:italic;">No tasks yet</li>`;
+    return `
+      <div class="consolidated-month" data-month="${monthNum}">
+        <h3>${m} <span class="n">${monthTasks.length} task${monthTasks.length===1?'':'s'}</span></h3>
+        <ul>${items}${rest>0? `<li class="more">+${rest} more…</li>`:''}</ul>
+      </div>
+    `;
+  }).join('');
+  return `
+    <div class="flip-page-head">
+      <div>
+        <h2>Year at a Glance</h2>
+        <div class="season">Kidss Talk · ${tasks.length} tasks across 4 stores</div>
+      </div>
+      <span class="page-badge">Consolidated</span>
+    </div>
+    <div class="consolidated-grid">${monthsHtml}</div>
+  `;
+}
+function bindConsolidatedPage(host){
+  host.querySelectorAll('.consolidated-month h3').forEach(h=>{
+    h.onclick = ()=>{ state.flipPage = parseInt(h.parentElement.dataset.month,10); renderFlipPage(); };
+  });
+}
+
+function renderMonthFlipPage(monthNum){
+  const monthTasks = tasks.filter(t=>t.month===monthNum).sort((a,b)=>a.fn.localeCompare(b.fn));
+  const list = monthTasks.length ? monthTasks.map(t=>`
+    <div class="task" style="border-left-color:var(--${fnColor(t.fn)})" data-id="${t.id}">
+      <div class="task-top">
+        <div>
+          <div class="task-tags">
+            <span class="fn-tag" style="background:var(--${fnColor(t.fn)}-tint);color:var(--${fnColor(t.fn)})">${t.fn}</span>
+            <span class="fn-tag" style="background:var(--canvas);color:var(--ink-soft)">${t.branch}</span>
+          </div>
+          <p class="activity">${escapeHtml(t.activity)}</p>
+          ${t.desc? `<p class="desc">${escapeHtml(t.desc)}</p>`:''}
+          <div class="meta">
+            <span><b>${t.freq}</b></span>
+            <span>Owner: <b>${escapeHtml(t.resp||'—')}</b></span>
+            ${t.remarks? `<span>Note: ${escapeHtml(t.remarks)}</span>`:''}
+          </div>
+        </div>
+        <span class="status-tag" data-status="${t.status}" data-action="flip-cycle">${t.status}</span>
+      </div>
+    </div>
+  `).join('') : `<div class="empty">No tasks filed for ${MONTHS[monthNum-1]} yet. Switch to Board view to add one.</div>`;
+
+  setTimeout(()=>{
+    document.querySelectorAll('#flipPage [data-action="flip-cycle"]').forEach(el=>{
+      const id = parseInt(el.closest('.task').dataset.id,10);
+      el.onclick = ()=>{ cycleStatus(id); renderFlipPage(); };
+    });
+  });
+
+  return `
+    <div class="flip-page-head">
+      <div>
+        <h2>${MONTHS[monthNum-1]}</h2>
+        <div class="season">${SEASON_NOTE[monthNum]}</div>
+      </div>
+      <span class="page-badge">${monthTasks.length} task${monthTasks.length===1?'':'s'}</span>
+    </div>
+    <div class="flip-tasklist">${list}</div>
+  `;
+}
+
+function setView(v){
+  state.view = v;
+  document.getElementById('boardView').style.display = v==='board' ? '' : 'none';
+  document.getElementById('flipView').style.display = v==='flip' ? '' : 'none';
+  document.getElementById('boardViewBtn').classList.toggle('on', v==='board');
+  document.getElementById('flipViewBtn').classList.toggle('on', v==='flip');
+  if(v==='flip') renderFlipPage();
+}
+
+function render(){
+  renderStats();
+  renderMonthRack();
+  renderForm();
+  renderTasks();
+  if(state.view === 'flip') renderFlipPage();
+}
+
+document.getElementById('addBtn').onclick = ()=>{ state.adding=true; state.editingId=null; render(); window.scrollTo({top:280,behavior:'smooth'}); };
+document.getElementById('resetBtn').onclick = async ()=>{
+  if(!confirm("Reset the calendar to the default Kidss Talk template? Your edits will be lost.")) return;
+  tasks = defaultTasks();
+  await saveTasks();
+  render();
+};
+document.getElementById('fnFilter').onchange = (e)=>{ state.fn = e.target.value; render(); };
+document.getElementById('branchFilter').onchange = (e)=>{ state.branch = e.target.value; render(); };
+document.getElementById('statusFilter').onchange = (e)=>{ state.status = e.target.value; render(); };
+document.getElementById('searchInput').oninput = (e)=>{ state.search = e.target.value; render(); };
+
+document.getElementById('boardViewBtn').onclick = ()=>setView('board');
+document.getElementById('flipViewBtn').onclick = ()=>setView('flip');
+document.getElementById('flipPrevBtn').onclick = ()=>{ if(state.flipPage>0){ state.flipPage--; renderFlipPage(); } };
+document.getElementById('flipNextBtn').onclick = ()=>{ if(state.flipPage<12){ state.flipPage++; renderFlipPage(); } };
+
+populateFnFilter();
+loadTasks();
+</script>
+</body>
+</html>
